@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}ლიდერბორდი 🏆{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h3 class="card-title mb-0">🏆 თვის საუკეთესო მკითხველები</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">მომხმარებლები, რომლებმაც მიმდინარე თვეში ყველაზე მეტი წიგნი წაიკითხეს.</p>
+                    
+                    {% if top_readers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 10%">პოზიცია</th>
+                                    <th>მომხმარებელი</th>
+                                    <th class="text-end">წაკითხული წიგნები</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reader in top_readers %}
+                                <tr>
+                                    <td>
+                                        <span class="badge {% if loop.index == 1 %}bg-warning text-dark{% elif loop.index == 2 %}bg-secondary{% elif loop.index == 3 %}bg-danger{% else %}bg-light text-dark{% endif %} fs-6">
+                                            #{{ loop.index }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold">{{ reader.username }}</td>
+                                    <td class="text-end text-success fw-bold fs-5">{{ reader.book_count }} 📚</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <div class="alert alert-info text-center my-3">ჯერჯერობით არცერთ მომხმარებელს არ აქვს წიგნი წაკითხული.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

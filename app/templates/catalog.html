@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}წიგნების კატალოგი 📖{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📖 წიგნების სრული კატალოგი</h2>
+        <a href="{{ url_for('books.add_book') }}" class="btn btn-success">+ ახალი წიგნის დამატება</a>
+    </div>
+
+    {% if books %}
+    <div class="row">
+        {% for book in books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% if book.cover_url %}
+                    <img src="{{ book.cover_url }}" class="card-img-top" alt="{{ book.title }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 300px;">
+                        <span>გარეკანი მიუწვდომელია</span>
+                    </div>
+                {% endif %}
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold">{{ book.title }}</h5>
+                    <p class="card-text text-muted">ავტორი: {{ book.author }}</p>
+                    <p class="card-text text-truncate">{{ book.description or 'აღწერა არ არის ხელმისაწვდომი.' }}</p>
+                    
+                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <span class="badge bg-info text-dark">{{ book.genre or 'ჟანრი უცნობია' }}</span>
+                        
+                        <!-- 🗑️ წაშლის ფორმა (რომელიც კასკადურად შლის ყველაფერს) -->
+                        <form action="{{ url_for('books.delete_book', book_id=book.id) }}" method="POST" onsubmit="return confirm('ნამდვილად გსურთ ამ წიგნის წაშლა?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">🗑️ წაშლა</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-warning text-center my-5">
+            <p class="mb-0">კატალოგი ცარიელია. დაამატეთ წიგნები „წიგნების ძებნა“ გვერდიდან!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

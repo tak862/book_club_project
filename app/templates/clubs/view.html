@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ club.name }} - წიგნების კლუბი{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        
+        <div class="col-md-8">
+            <div class="card p-4 shadow-sm border-0 bg-white mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1">👥 {{ club.name }}</h2>
+                        <p class="text-muted small">დაარსდა კლუბის ადმინისტრატორის მიერ</p>
+                    </div>
+                    {% if club.is_private %}
+                        <span class="badge bg-danger p-2 fs-6">🔒 დახურული კლუბი</span>
+                    {% else %}
+                        <span class="badge bg-success p-2 fs-6">🌍 საჯარო კლუბი</span>
+                    {% endif %}
+                </div>
+                
+                <hr>
+                
+                <h5 class="fw-bold text-secondary mb-3">კლუბის შესახებ:</h5>
+                <p class="text-secondary lead fs-6">
+                    {{ club.description if club.description else 'ამ კლუბს აღწერა ჯერ არ აქვს.' }}
+                </p>
+            </div>
+
+            <div class="card p-4 shadow-sm border-0 bg-white">
+                <h5 class="fw-bold mb-3">💬 აქტიური დისკუსიები კლუბში</h5>
+                <p class="text-muted small fst-italic">ამ კლუბში აქტიური სადისკუსიო თემები ჯერ არ წამოჭრილა...</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm border-0 bg-white mb-4 text-center">
+                <h5 class="fw-bold mb-3">სტატუსი კლუბში</h5>
+                
+                {% if is_member %}
+                    <div class="alert alert-success py-2 m-0 fw-bold small">
+                        ✔ თქვენ ხართ ამ კლუბის წევრი!
+                    </div>
+                {% else %}
+                    <p class="text-muted small">გსურთ ამ კლუბის წევრებთან ერთად წაიკითხოთ და განიხილოთ წიგნები?</p>
+                    <form action="{{ url_for('clubs.join_club', club_id=club.id) }}" method="POST">
+                        <button type="submit" class="btn btn-success w-100 fw-bold">🤝 კლუბში გაწევრიანება</button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <div class="card p-4 shadow-sm border-0 bg-white">
+                <h5 class="fw-bold text-primary mb-3">ℹ ინფორმაცია</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">👑 <strong>დამფუძნებელი:</strong> {{ club.owner.username if club.owner else 'ადმინი' }}</li>
+                    <li>👥 <strong>სულ წევრი:</strong> {{ club.members|length if club.members else 1 }}</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

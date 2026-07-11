@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}მთავარი - წიგნების კლუბი{% endblock %}
+
+{% block content %}
+<div class="container mt-2">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card p-4 shadow-sm border-0 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="fw-bold mb-0">📖 კლუბის სიახლეები</h3>
+                    <a href="{{ url_for('books.add_book') }}" class="btn btn-success btn-sm">+ წიგნის დამატება</a>
+                </div>
+                
+                {% if books %}
+                    <div class="row row-cols-1 row-cols-md-2 g-4 mt-1">
+                        {% for book in books %}
+                            <div class="col">
+                                <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden bg-white">
+                                    {% if book.cover_url %}
+                                        <img src="{{ book.cover_url }}" class="card-img-top" alt="{{ book.title }}" style="height: 240px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 240px;">
+                                            <div class="text-center">
+                                                <h1 class="display-4">📚</h1>
+                                                <span class="small opacity-75">გარეკანი მიუწვდომელია</span>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="card-body d-flex flex-column">
+                                        <span class="badge bg-dark mb-2 text-capitalize align-self-start">{{ book.genre if book.genre else 'ზოგადი' }}</span>
+                                        <h5 class="card-title fw-bold text-dark mb-1">{{ book.title }}</h5>
+                                        <p class="text-muted small mb-2">ავტორი: <strong>{{ book.author }}</strong></p>
+                                        
+                                        {% if book.description %}
+                                            <p class="card-text text-secondary small mb-3" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                                {{ book.description }}
+                                            </p>
+                                        {% else %}
+                                            <p class="card-text text-muted small fst-italic mb-3">აღწერა არ არის დამატებული...</p>
+                                        {% endif %}
+                                        
+                                        <div class="mt-2 bg-light p-3 rounded border mb-2">
+                                            <h6 class="fw-bold small text-dark mb-2">💬 გამოხმაურებები ({{ book.reviews|length }}):</h6>
+                                            {% if book.reviews %}
+                                                <div style="max-height: 120px; overflow-y: auto;">
+                                                    {% for review in book.reviews %}
+                                                        <div class="border-bottom py-2 {% if loop.last %}border-0{% endif %}">
+                                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                                <span class="text-warning small">
+                                                                    {% if review.rating == 5 %}⭐⭐⭐⭐⭐
+                                                                    {% elif review.rating == 4 %}⭐⭐⭐⭐
+                                                                    {% elif review.rating == 3 %}⭐⭐⭐
+                                                                    {% elif review.rating == 2 %}⭐⭐
+                                                                    {% else %}⭐{% endif %}
+                                                                </span>
+                                                            </div>
+                                                            <p class="mb-0 text-secondary small fst-italic">"{{ review.text }}"</p>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% else %}
+                                                <p class="text-muted small mb-0 fst-italic">ჯერ არავის შეუფასებია. იყავი პირველი!</p>
+                                            {% endif %}
+                                        </div>
+
+                                        {% if session.get('username') %}
+                                            <form action="{{ url_for('books.add_review', book_id=book.id) }}" method="POST" class="bg-light p-2 rounded border mb-3">
+                                                <div class="row g-1 align-items-center">
+                                                    <div class="col-4">
+                                                        <select name="rating" class="form-select form-select-sm" style="font-size: 0.75rem;" required>
+                                                            <option value="5">⭐⭐⭐⭐⭐</option>
+                                                            <option value="4">⭐⭐⭐⭐</option>
+                                                            <option value="3">⭐⭐⭐</option>
+                                                            <option value="2">⭐⭐</option>
+                                                            <option value="1">⭐</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-8">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="text" name="review_text" class="form-control" style="font-size: 0.8rem;" placeholder="კომენტარი..." required>
+                                                            <button class="btn btn-success btn-sm" type="submit">✍️</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        {% else %}
+                                            <p class="text-muted text-center py-1 border rounded bg-white" style="font-size: 0.75rem;">🔒 შეფასებისთვის გაიარეთ ავტორიზაცია</p>
+                                        {% endif %}
+                                        
+                                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                                            <div class="text-muted small">
+                                                <div>📄 {{ book.pages if book.pages else '?' }} გვერდი</div>
+                                                <div class="font-monospace text-uppercase" style="font-size: 0.7rem;">ISBN: {{ book.isbn if book.isbn else 'N/A' }}</div>
+                                            </div>
+                                            
+                                            <form action="{{ url_for('books.delete_book', book_id=book.id) }}" method="POST" onsubmit="return confirm('ნამდვილად გსურთ ამ წიგნის წაშლა კლუბიდან? 🗑️');" class="mb-0">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm px-2 py-1" style="font-size: 0.8rem;">
+                                                    🗑️ წაშლა
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mt-3">აქ მალე გამოჩნდება წევრების მიერ დამატებული წიგნები და განხილვები...</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card p-4 shadow-sm border-0 bg-white sticky-top" style="top: 20px;">
+                <h5 class="fw-bold text-success">ჩემი პროფილი</h5>
+                <hr>
+                {% if session.get('username') %}
+                    <p><strong>მომხმარებელი:</strong> {{ session['username'] }}</p>
+                    <p class="text-muted small">თქვენ წარმატებით გაიარეთ ავტორიზაცია ჩვენს პლატფორმაზე.</p>
+                {% else %}
+                    <p class="text-muted small">თქვენ სტუმრის სტატუსით ხართ. წიგნების სამართავად გთხოვთ გაიაროთ ავტორიზაცია.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

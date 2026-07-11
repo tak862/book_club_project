@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}წიგნის კლუბები{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">👥 აქტიური წიგნის კლუბები</h2>
+        <a href="{{ url_for('clubs.create_club') }}" class="btn btn-primary fw-bold">+ ახალი კლუბის შექმნა</a>
+    </div>
+
+    {% if clubs %}
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for club in clubs %}
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 bg-white">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold text-dark m-0">{{ club.name }}</h5>
+                                {% if club.is_private %}
+                                    <span class="badge bg-danger">დახურული</span>
+                                {% else %}
+                                    <span class="badge bg-success">საჯარო</span>
+                                {% endif %}
+                            </div>
+                            
+                            <p class="card-text text-secondary small flex-grow-1">
+                                {{ club.description if club.description else 'ამ კლუბს აღწერა ჯერ არ აქვს...' }}
+                            </p>
+                            
+                            <div class="border-top pt-3 mt-3 d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">👑 ადმინი: <strong>{{ club.owner.username if club.owner else 'უცნობი' }}</strong></span>
+                                <a href="{{ url_for('clubs.view_club', club_id=club.id) }}" class="btn btn-outline-primary btn-sm px-3">ნახვა →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5 bg-white rounded shadow-sm">
+            <h4 class="text-muted">პლატფორმაზე კლუბები ჯერ არ არის შექმნილი 😔</h4>
+            <p class="text-muted small">იყავი პირველი და შექმენი შენი სამკითხველო კლუბი ახლავე!</p>
+            <a href="{{ url_for('clubs.create_club') }}" class="btn btn-primary btn-sm px-4">შექმენი კლუბი</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

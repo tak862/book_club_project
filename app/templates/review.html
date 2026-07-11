@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}შეფასების დამატება{% endblock %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card p-4 shadow-sm border-0">
+        <h3 class="fw-bold mb-4">⭐ შეაფასე: {{ book.title }}</h3>
+        
+        <form id="review-form">
+            <input type="hidden" id="book-id" value="{{ book.id }}">
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold">რეიტინგი (1-5)</label>
+                <select id="rating" class="form-select" required>
+                    <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                    <option value="4">⭐⭐⭐⭐ (4)</option>
+                    <option value="3">⭐⭐⭐ (3)</option>
+                    <option value="2">⭐⭐ (2)</option>
+                    <option value="1">⭐ (1)</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">შენი აზრი (მინ. 50 სიმბოლო)</label>
+                <textarea id="review-text" class="form-control" rows="5" required placeholder="დაწერე შენი აზრი წიგნზე..."></textarea>
+                <small id="char-count" class="text-muted">სიმბოლოები: 0 / 2000</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 fw-bold">შეფასების გაგზავნა</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const textArea = document.getElementById('review-text');
+    const charCount = document.getElementById('char-count');
+
+    textArea.addEventListener('input', () => {
+        charCount.textContent = `სიმბოლოები: ${textArea.value.length} / 2000`;
+    });
+
+    document.getElementById('review-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const data = {
+            book_id: document.getElementById('book-id').value,
+            rating: document.getElementById('rating').value,
+            text: textArea.value
+        };
+
+        if (data.text.length < 50) {
+            alert('გთხოვთ, დაწეროთ მინიმუმ 50 სიმბოლო!');
+            return;
+        }
+
+        // დინამიური Flask URL კონფიგურაცია url_for-ის გამოყენებით
+        fetch("{{ url_for('books.add_review_api') }}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.message) {
+                alert(data.message);
+                window.location.href = "/"; // დაბრუნება მთავარზე
+            } else {
+                alert(data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('სერვერთან კავშირი ვერ დამყარდა!');
+        });
+    });
+</script>
+{% endblock %}

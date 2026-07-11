@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}جدید კლუბის შექმნა{% endblock %}
+
+{% block content %}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card p-4 shadow-sm border-0 bg-white">
+        <h3 class="fw-bold text-center mb-4">🚀 ახალი წიგნის კლუბის დაარსება</h3>
+        
+        <form action="{{ url_for('clubs.create_club') }}" method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-bold">კლუბის სახელი *</label>
+                <input type="text" name="name" class="form-control" placeholder="მაგ: ანტიუტოპიის მოყვარულები" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">კლუბის მოკლე აღწერა / მიზანი</label>
+                <textarea name="description" class="form-control" rows="4" placeholder="აღწერეთ, რა ჟანრის წიგნებს განიხილავთ ამ კლუბში..."></textarea>
+            </div>
+
+            <div class="mb-4">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="is_private" id="isPrivateSwitch">
+                    <label class="form-check-input-label fw-bold ms-2" for="isPrivateSwitch">🔒 გახდეს ეს კლუბი დახურული?</label>
+                </div>
+                <small class="text-muted d-block mt-1">თუ მონიშნავთ, კლუბს დაედება სტატუსი "დახურული".</small>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary fw-bold py-2">კლუბის შექმნა 🎉</button>
+                <a href="{{ url_for('clubs.list_clubs') }}" class="btn btn-light btn-sm text-muted">გაუქმება</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

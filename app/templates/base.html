@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}წიგნების კლუბი{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}">📚 წიგნების კლუბი</a>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-3">
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('home') }}">მთავარი</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('books.add_book') }}">🔍 წიგნების ძებნა</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('books.catalog') }}">📖 კატალოგი</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('books.leaderboard') }}">🏆 ლიდერბორდი</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" href="{{ url_for('books.community_books') }}">🌟 ფავორიტები</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-bold text-info" href="{{ url_for('clubs.list_clubs') }}">👥 წიგნის კლუბები</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="ms-auto">
+                {% if session.get('username') %}
+                    <span class="text-white me-3">გამარჯობა, <strong>{{ session['username'] }}</strong>! 👋</span>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">გამოსვლა</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm me-2">შესვლა</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-sm">რეგისტრაცია</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} text-center shadow-sm" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

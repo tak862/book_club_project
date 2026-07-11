@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}საზოგადოების ფავორიტები 🌟{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="mb-4">
+        <h2>🌟 საზოგადოების ფავორიტი წიგნები</h2>
+        <p class="text-muted">ყველაზე მაღალრეიტინგული წიგნები ჩვენი კლუბის წევრების შეფასებების მიხედვით.</p>
+    </div>
+
+    {% if best_books %}
+    <div class="row">
+        {% for book, avg_rating in best_books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                {% if book.cover_url %}
+                    <img src="{{ book.cover_url }}" class="card-img-top" alt="{{ book.title }}" style="height: 300px; object-fit: cover;">
+                {% else %}
+                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 300px;">
+                        <span>გარეკანი მიუწვდომელია</span>
+                    </div>
+                {% endif %}
+                
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title fw-bold">{{ book.title }}</h5>
+                    <p class="card-text text-muted mb-1">ავტორი: {{ book.author }}</p>
+                    
+                    <!-- ვარსკვლავების ჩვენება -->
+                    <p class="card-text text-warning fw-bold fs-5 my-2">
+                        ⭐ {{ "%.1f"|format(avg_rating) if avg_rating else "0.0" }} / 5.0
+                    </p>
+                    
+                    <div class="mt-auto">
+                        <span class="badge bg-info text-dark">{{ book.genre or 'ჟანრი უცნობია' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center my-5">
+            <p class="mb-0">ჯერჯერობით არცერთი წიგნი არ არის შეფასებული. გადადი მთავარ გვერდზე და გახდი პირველი, ვინც წიგნს ვარსკვლავებს დაუწერს!</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
